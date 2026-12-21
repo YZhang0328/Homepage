@@ -19,6 +19,8 @@ const brands = [
   "Feature Engineering",
   "Harness Engineering",
   "AI/ML",
+  "Machine Learning",
+  "AutoResearch Framework",
   "RAG / FAISS",
   "LLM Apps",
   "MCP",

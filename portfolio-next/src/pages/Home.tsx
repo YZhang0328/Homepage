@@ -289,7 +289,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Featured SEFE project */}
+      {/* Featured power curve project */}
       <section className="mx-auto max-w-6xl px-6 pt-10 md:pt-12">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -301,15 +301,12 @@ export default function Home() {
           <div className="flex flex-col gap-4 border-b border-border pb-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted">
-                Energy Quant <span className="px-1.5">·</span> SEFE Marketing &amp; Trading
+                Energy Quant
               </p>
               <h2 className="mt-2 font-serif text-3xl font-bold md:text-4xl">
-                European Power Curve Builder
+                Power Curve Methodology Owner
               </h2>
             </div>
-            <p className="text-xs text-muted lg:whitespace-nowrap lg:text-right">
-              Statistical shaping of European hourly power prices
-            </p>
           </div>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -317,7 +314,7 @@ export default function Home() {
               {
                 label: "01 / Algorithm",
                 title: "Built from the ground up",
-                text: "Led development of a statistical shaping algorithm for hourly power curves on SEFE’s in-house platform. The resulting curves are calibrated to exchange-traded forward prices, keeping hourly profiles consistent with listed contracts and preventing arbitrages.",
+                text: "Led development of a statistical shaping algorithm for hourly power curves on an in-house trading platform. The resulting curves are calibrated to exchange-traded forward prices, keeping hourly profiles consistent with listed contracts and preventing arbitrages.",
               },
               {
                 label: "02 / Market remit",
@@ -327,7 +324,7 @@ export default function Home() {
               {
                 label: "03 / Product delivery",
                 title: "From model to live use",
-                text: "Lead algorithm design, validation and production rollout. The new curves replaced SEFE’s legacy in-house curves in Germany and France and are used by traders in live workflows.",
+                text: "Lead algorithm design, validation and production rollout. The new curves replaced the legacy in-house curves in Germany and France and are used by traders in live workflows.",
               },
               {
                 label: "04 / Business impact",
