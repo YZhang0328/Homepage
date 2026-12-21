@@ -318,8 +318,8 @@ export default function Home() {
               },
               {
                 label: "02 / Market remit",
-                title: "Five European markets",
-                text: "Responsible for curve methodology in Germany, France, the Netherlands, Belgium and Austria within the Gas, Power and Derivatives Quant team.",
+                title: "Seven European markets",
+                text: "Responsible for curve methodology in Germany, France, Spain, the Netherlands, the UK, Belgium and Austria within the Gas, Power and Derivatives Quant team.",
               },
               {
                 label: "03 / Product delivery",
@@ -376,7 +376,7 @@ export default function Home() {
           <div className="space-y-4 md:pt-[2.75rem]">
             {[
               "Designing statistical shaping algorithms and hourly power curve methodologies for European energy markets.",
-              "Building, validating and rolling out production power curves across Germany, France, the Netherlands, Belgium and Austria.",
+              "Building, validating and rolling out production power curves across Germany, France, Spain, the Netherlands, the UK, Belgium and Austria.",
               "Working with traders, Risk Control and Product Management to translate requirements into validated quantitative products.",
               "Developing trader-facing screens that identify historical reference days with similar fundamentals and surface their corresponding power prices.",
               "Analysing power price sensitivities to weather, short-run marginal costs (SRMC) and neighbouring market prices, and generating time-evolving scenarios under alternative fundamental assumptions.",
