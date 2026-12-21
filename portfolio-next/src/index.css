@@ -29,6 +29,7 @@
   }
 
   html {
+    --site-scale: 1;
     scroll-behavior: smooth;
   }
 
@@ -39,6 +40,54 @@
     background: var(--color-background);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Desktop preview size requested by the site owner; mobile keeps its native scale. */
+@media screen and (min-width: 80rem) {
+  html {
+    --site-scale: 1.75;
+    zoom: var(--site-scale);
+  }
+}
+
+.site-frame {
+  min-height: calc(100dvh / var(--site-scale));
+}
+
+.methodology-reader {
+  max-height: min(48rem, calc(78dvh / var(--site-scale)));
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #b8b8b8 #f3f3f3;
+  scroll-padding-top: 1.5rem;
+}
+
+.methodology-reader::-webkit-scrollbar {
+  width: 8px;
+}
+
+.methodology-reader::-webkit-scrollbar-track {
+  background: #f3f3f3;
+  border-radius: 999px;
+}
+
+.methodology-reader::-webkit-scrollbar-thumb {
+  background: #b8b8b8;
+  border: 2px solid #f3f3f3;
+  border-radius: 999px;
+}
+
+.methodology-reader::-webkit-scrollbar-thumb:hover {
+  background: #8a8a8a;
+}
+
+@media print {
+  .methodology-reader {
+    max-height: none;
+    overflow: visible;
   }
 }
 

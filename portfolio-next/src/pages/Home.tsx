@@ -1,9 +1,11 @@
 import { Link } from "react-router-dom";
+import { useRef } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, Zap, TrendingUp } from "lucide-react";
+import { ArrowDown, ArrowRight, Zap, TrendingUp } from "lucide-react";
 import BrandTicker from "@/components/BrandTicker";
 import Seo from "@/components/Seo";
 import { getTopicsWithCounts } from "@/data/newsTopics";
+import { powerModellingStages, type PowerModellingStage } from "@/data/powerMethodology";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
@@ -20,7 +22,59 @@ const stats = [
   { value: "5+", label: "Years Research" },
 ];
 
+function ModellingSection({ section }: {
+  section: PowerModellingStage;
+}) {
+  return (
+    <section id={section.id} className="scroll-mt-24">
+      <div className="border-b border-border pb-4">
+        <h3 className="text-lg font-semibold leading-snug">
+          {section.label}
+        </h3>
+        <p className="mt-3 text-sm leading-relaxed text-muted">{section.summary}</p>
+      </div>
+      <div className="mt-4 space-y-4">
+        {section.methods.map((method) => (
+          <article
+            key={method.id}
+            id={method.id}
+            className="min-w-0 scroll-mt-24 rounded-2xl border border-border bg-background p-5 md:p-6"
+          >
+            <h4 className="text-base font-semibold leading-snug">
+              {method.title}
+            </h4>
+            <p className="mt-3 text-base leading-7 text-muted">{method.construction}</p>
+            {method.equation && (
+              <p className="mt-4 break-words rounded-xl border border-border bg-card p-3 font-mono text-sm leading-relaxed">
+                {method.equation}
+              </p>
+            )}
+            <p className="mt-4 text-sm leading-relaxed">{method.tradingUse}</p>
+            <p className="mt-3 border-l-2 border-border pl-3 text-sm leading-relaxed text-muted">
+              {method.boundary}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-border pt-3">
+              {method.references.map((reference) => (
+                <a
+                  key={reference.url}
+                  href={reference.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs leading-relaxed text-muted underline underline-offset-4 hover:text-foreground"
+                >
+                  {reference.label}
+                </a>
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
+  const methodologyReaderRef = useRef<HTMLDivElement>(null);
   const topicsBySlug = new Map(
     getTopicsWithCounts().map((topic) => [topic.slug, topic])
   );
@@ -64,12 +118,12 @@ export default function Home() {
       />
       {/* Hero */}
       <section className="mx-auto max-w-6xl px-6 pt-16 pb-20 md:pt-24 md:pb-28">
-        <div className="grid gap-10 items-center md:grid-cols-[340px_minmax(0,1fr)] md:gap-20 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-28">
+        <div className="grid gap-10 items-center md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] md:gap-12 lg:gap-16">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.3, duration: 0.6 }}
-            className="relative mx-auto w-full max-w-[26rem] md:mx-0"
+            className="relative mx-auto w-full max-w-[26rem] md:mx-0 md:max-w-[340px] lg:max-w-[360px]"
           >
             <div className="aspect-[3/4] overflow-hidden rounded-3xl bg-neutral-100">
               <img
@@ -163,8 +217,9 @@ export default function Home() {
             modeling to capture the volatility of energy markets, with a strong
             intellectual curiosity to explore the mathematics behind data patterns.
             I have a PhD in engineering and subsequently worked as a postdoctoral
-            research scientist. I then moved into energy consulting before joining
-            a commodity trading house as a quantitative researcher.
+            research scientist. My experience spans energy consulting for buy-side
+            clients and front-office quantitative research at a commodity trading
+            house.
           </p>
         </motion.div>
 
@@ -290,7 +345,7 @@ export default function Home() {
       </section>
 
       {/* Featured power curve project */}
-      <section className="mx-auto max-w-6xl px-6 pt-10 md:pt-12">
+      <section id="power-curve-methodology" className="mx-auto max-w-6xl scroll-mt-24 px-6 pt-10 md:pt-12">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -301,35 +356,44 @@ export default function Home() {
           <div className="flex flex-col gap-4 border-b border-border pb-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted">
-                Energy Quant
+                European Power Markets · Quantitative Research
               </p>
               <h2 className="mt-2 font-serif text-3xl font-bold md:text-4xl">
-                Power Curve Methodology Owner
+                Power Trading &amp; Curve Methodology
               </h2>
             </div>
           </div>
 
+          <p className="mt-6 max-w-4xl text-base leading-relaxed text-muted">
+            I developed hourly power curves now used in live trading and
+            asset valuation. My modelling background combines machine learning,
+            statistics and mathematical optimisation with an understanding of
+            generation economics and market clearing. I led the work
+            from research through validation and production, and remain
+            responsible for curve methodology across seven markets.
+          </p>
+
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             {[
               {
-                label: "01 / Algorithm",
-                title: "Built from the ground up",
-                text: "Led development of a statistical shaping algorithm for hourly power curves on an in-house trading platform. The resulting curves are calibrated to exchange-traded forward prices, keeping hourly profiles consistent with listed contracts and preventing arbitrages.",
+                label: "Curve construction",
+                title: "Market-consistent hourly power curves",
+                text: "I develop hourly curve methodologies that reflect power-market fundamentals and remain consistent with traded market prices. The framework captures differences across delivery profiles and market conditions, providing a coherent basis for trading, hedging and asset valuation.",
               },
               {
-                label: "02 / Market remit",
-                title: "Seven European markets",
-                text: "Responsible for curve methodology in Germany, France, Spain, the Netherlands, the UK, Belgium and Austria within the Gas, Power and Derivatives Quant team.",
+                label: "Research to production",
+                title: "From model design to live trading",
+                text: "I led model design, testing and rollout with traders, Risk Control and Product Management. The curves replaced legacy models in Germany, France, Spain, the Netherlands and the UK, and are used by trading desks.",
               },
               {
-                label: "03 / Product delivery",
-                title: "From model to live use",
-                text: "Lead algorithm design, validation and production rollout. The new curves replaced the legacy in-house curves in Germany, France, Spain, the Netherlands and the UK and are used by traders in live workflows.",
+                label: "Market responsibility",
+                title: "Curve methodology across seven markets",
+                text: "I am responsible for curve methodology in Germany, France, Spain, the Netherlands, the UK, Belgium and Austria. I analyse how weather, fuel and carbon costs, and neighbouring power markets affect hourly prices and spreads.",
               },
               {
-                label: "04 / Business impact",
-                title: "Validated for production",
-                text: "Testing by Risk Control and Product Management supported production use. Curve quality materially influences trading decisions and P&L; interest is growing across other trading desks.",
+                label: "Trading applications",
+                title: "Turn model outputs into trading signals",
+                text: "Comparing modelled scenarios with market prices helps identify trading opportunities in hourly prices and spreads. I use weather and cost sensitivities to test the view behind a trade and understand what could change it. The curves also support pricing, hedging and asset valuation.",
               },
             ].map((item) => (
               <div
@@ -351,51 +415,88 @@ export default function Home() {
         </motion.div>
       </section>
 
-      {/* What I Do */}
-      <section className="mx-auto max-w-6xl px-6 pt-12 pb-12 md:pt-16 md:pb-16">
-        <div className="grid md:grid-cols-[1fr_1.2fr] gap-8 md:gap-10 items-start">
-          <div>
+      {/* Modelling expertise */}
+      <section id="power-market-modelling" className="mx-auto max-w-6xl scroll-mt-24 px-6 pt-12 pb-12 md:pt-16 md:pb-16">
+        <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] md:gap-10 items-start">
+          <div className="min-w-0">
             <p className="text-sm text-muted uppercase tracking-wide mb-3">
-              Day-to-Day
+              Modelling Expertise
             </p>
             <h2 className="font-serif text-3xl md:text-4xl font-bold leading-tight">
-              What I Do
+              Power Market Modelling &amp; Asset Economics
             </h2>
             <p className="mt-4 text-muted leading-relaxed">
-              After transitioning from academia, I worked as an energy modeller
-              before moving into a front-office quantitative role focused on market
-              analysis and optimisation.
+              Building a power curve means understanding both the power
+              system and the way electricity trades. That includes generation
+              costs, bidding, grid limits and market rules. The methods below
+              explain how those factors shape prices, guide trading decisions
+              and affect asset returns.
             </p>
-            <img
-              src="/images/Aurora_refined.gif"
-              alt="Aurora energy visualization"
-              className="mt-8 rounded-2xl border border-border w-full"
-            />
+            <nav aria-label="Power modelling framework" className="mt-5 flex flex-wrap gap-2">
+              {[
+                { id: "market-representation", label: "Supply & bidding" },
+                { id: "welfare-market-coupling", label: "Clearing & prices" },
+                { id: "forward-calibration", label: "Forward calibration" },
+                { id: "commercial-decisions", label: "Trading & asset value" },
+              ].map((stage) => (
+                <a
+                  key={stage.id}
+                  href={`#${stage.id}`}
+                  onClick={(event) => {
+                    const reader = methodologyReaderRef.current;
+                    const target = document.getElementById(stage.id);
+                    const firstStage = reader?.firstElementChild as HTMLElement | null;
+                    if (!reader || !target || !firstStage) return;
+
+                    event.preventDefault();
+                    reader.scrollTo({
+                      top: target.offsetTop - firstStage.offsetTop,
+                      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                        ? "instant"
+                        : "smooth",
+                    });
+                    reader.focus({ preventScroll: true });
+                  }}
+                  className="rounded-full border border-border bg-card px-3 py-2 text-sm transition-colors hover:border-foreground"
+                >
+                  {stage.label}
+                </a>
+              ))}
+            </nav>
+            <figure className="mt-8">
+              <img
+                src="/images/Aurora_refined.gif"
+                alt="Electricity-market optimisation framework linking generation, demand, operating constraints and interconnected bidding zones"
+                className="rounded-2xl border border-border w-full"
+              />
+              <figcaption className="mt-3 text-xs leading-relaxed text-muted">
+                The diagram illustrates physical dispatch. The guide also
+                covers auction rules and direct price forecasts, followed by
+                forward curves and commercial uses.
+              </figcaption>
+            </figure>
           </div>
 
-          <div className="space-y-4 md:pt-[2.75rem]">
-            {[
-              "Designing statistical shaping algorithms and hourly power curve methodologies for European energy markets.",
-              "Building, validating and rolling out production power curves across Germany, France, Spain, the Netherlands, the UK, Belgium and Austria.",
-              "Working with traders, Risk Control and Product Management to translate requirements into validated quantitative products.",
-              "Developing trader-facing screens that identify historical reference days with similar fundamentals and surface their corresponding power prices.",
-              "Analysing power price sensitivities to weather, short-run marginal costs (SRMC) and neighbouring market prices, and generating time-evolving scenarios under alternative fundamental assumptions.",
-              "Building software and analytical tools to process large-scale energy datasets and support quantitative research.",
-            ].map((item, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.08 }}
-                className="flex gap-3 rounded-xl border border-border bg-card p-4"
-              >
-                <span className="mt-1.5 text-xs font-mono text-muted">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <p className="text-sm leading-relaxed">{item}</p>
-              </motion.div>
-            ))}
+          <div className="min-w-0 overflow-hidden rounded-3xl border border-border bg-card">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4 md:px-6">
+              <p id="modelling-guide-title" className="text-xs font-medium uppercase tracking-[0.12em] text-muted">
+                Methods &amp; applications
+              </p>
+              <span className="inline-flex items-center gap-1.5 text-xs text-muted">
+                Scroll to explore <ArrowDown size={14} aria-hidden="true" />
+              </span>
+            </div>
+            <div
+              ref={methodologyReaderRef}
+              role="region"
+              aria-labelledby="modelling-guide-title"
+              tabIndex={0}
+              className="methodology-reader relative min-w-0 space-y-8 p-5 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-foreground md:p-6"
+            >
+              {powerModellingStages.map((section) => (
+                <ModellingSection key={section.id} section={section} />
+              ))}
+            </div>
           </div>
         </div>
       </section>

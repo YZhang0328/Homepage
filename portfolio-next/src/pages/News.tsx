@@ -16,6 +16,7 @@ import {
 } from "react-router-dom";
 
 import {
+  allStoryDesks,
   desks,
   type DeskId,
   type EventListing,
@@ -584,6 +585,25 @@ function ArticleView({
         </p>
         <p className="mt-2 text-sm leading-relaxed">{story.bottomLine}</p>
       </div>
+      <details className="mt-6 border-t border-border pt-4 text-sm text-muted">
+        <summary className="cursor-pointer font-medium text-foreground">
+          Primary documents
+        </summary>
+        <ul className="mt-3 space-y-2 pl-4">
+          {story.packet.sourceAnchors.map((source) => (
+            <li key={source.url}>
+              <a
+                href={source.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-4 hover:text-foreground"
+              >
+                {source.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
     </article>
   );
 }
@@ -612,7 +632,14 @@ export default function News() {
       : desks.find((desk) => desk.id === activeSectionId) ?? desks[0];
   const selectedSlug = routeStorySlug;
   const selectedStory =
-    activeDesk?.stories.find((story) => story.slug === selectedSlug) ?? null;
+    allStoryDesks
+      .find((desk) => desk.id === activeDesk?.id)
+      ?.stories.find((story) => story.slug === selectedSlug) ?? null;
+  const earlierStories = activeDesk
+    ? (allStoryDesks.find((desk) => desk.id === activeDesk.id)?.stories ?? []).filter(
+        (story) => !activeDesk.stories.some((current) => current.slug === story.slug)
+      )
+    : [];
   const selectedEvent =
     routeSectionId === "events" && routeEventSlug
       ? findActiveEventBySlug(routeEventSlug) ?? null
@@ -704,9 +731,6 @@ export default function News() {
 
     return (
       <div className="space-y-6">
-        <p className="max-w-[58rem] text-sm leading-relaxed text-muted md:text-[0.98rem]">
-          {desk.intro}
-        </p>
         {desk.id === "finance" ? (
           <FinanceGuidePanel
             desk={desk}
@@ -745,6 +769,34 @@ export default function News() {
             </div>
           </>
         )}
+        {earlierStories.length > 0 && (
+          <section className="rounded-3xl border border-border bg-card p-6 md:p-8">
+            <h2 className="font-serif text-xl font-bold">
+              Earlier briefings ({earlierStories.length})
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted">
+              Previously published articles, with their original dates and full text.
+            </p>
+            <div className="mt-5 grid gap-5 md:grid-cols-2">
+              {earlierStories.map((story) => (
+                <BriefCard
+                  key={story.slug}
+                  story={story}
+                  onOpen={() => updateRoute(desk.id, story.slug)}
+                  showCta
+                  ctaLabel="Read full article"
+                  showArrow={false}
+                />
+              ))}
+            </div>
+            <Link
+              to="/news/archive/"
+              className="mt-5 inline-block text-sm font-medium underline underline-offset-4"
+            >
+              Browse the complete archive
+            </Link>
+          </section>
+        )}
       </div>
     );
   };
@@ -778,9 +830,7 @@ export default function News() {
 
   const tabs: Array<{ id: SectionId; label: string }> = [
     { id: "events", label: eventsSectionLabel },
-    { id: "ai", label: "AI News" },
-    { id: "markets", label: "Markets & Power" },
-    { id: "finance", label: "Financial Infrastructure" },
+    ...desks.map(({ id, label }) => ({ id, label })),
   ];
 
   const pageTitle = selectedStory
@@ -798,7 +848,7 @@ export default function News() {
     : activeSectionId === "events"
       ? eventsSectionDescription
       : activeDesk?.intro ??
-        "A live board for financial infrastructure, AI, market transmission, and energy-market events.";
+        "Original analysis of power and gas markets, AI, and financial infrastructure, alongside upcoming industry events.";
 
   const canonicalPath = selectedEvent
     ? buildEventPath(routeEventSlug)
@@ -898,11 +948,11 @@ export default function News() {
       >
         <p className="mb-3 text-sm uppercase tracking-wide text-muted">Signal Board</p>
         <h1 className="max-w-[60rem] font-sans text-[1.35rem] font-semibold leading-[1.15] md:text-[1.85rem]">
-          Finance, AI &amp; Market Briefings
+          Power, Gas, AI &amp; Finance Briefings
         </h1>
         <p className="mt-4 max-w-[56rem] text-[1.02rem] leading-relaxed text-muted md:text-[1.1rem]">
-          A live board for financial infrastructure, AI, market
-          transmission, and energy-market events.
+          Original analysis of power and gas markets, AI, and financial
+          infrastructure, alongside upcoming industry events.
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <Link
@@ -948,7 +998,7 @@ export default function News() {
           ))}
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
-          {["financial infrastructure", "agent infrastructure", "energy transmission", "energy-market events"].map(
+          {["power & gas", "AI research & agents", "financial infrastructure", "industry events"].map(
             (pill) => (
               <span
                 key={pill}
@@ -961,10 +1011,12 @@ export default function News() {
         </div>
       </motion.div>
 
-      <div className="mb-10 flex w-fit items-center gap-1 rounded-full bg-accent p-1">
+      <div className="mb-10 flex w-fit max-w-full flex-wrap items-center gap-1 rounded-3xl bg-accent p-1">
         {tabs.map((tab) => (
           <button
             key={tab.id}
+            type="button"
+            aria-pressed={activeSectionId === tab.id}
             onClick={() => updateRoute(tab.id)}
             className={cn(
               "rounded-full px-5 py-2 text-sm font-medium transition-all",

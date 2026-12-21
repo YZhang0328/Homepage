@@ -50,12 +50,6 @@ function HubStoryCard({
           <p className="mt-3 max-w-[54rem] text-sm leading-relaxed text-muted">
             {story.dek}
           </p>
-          <p className="mt-4 text-xs uppercase tracking-[0.18em] text-muted">
-            Keyword
-          </p>
-          <p className="mt-1 text-sm leading-relaxed text-foreground">
-            {story.packet.targetKeyword}
-          </p>
         </div>
       </Link>
     </article>
@@ -202,7 +196,7 @@ export default function TopicHub() {
         }}
       />
 
-      <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
+      <header className="max-w-4xl">
         <div>
           <p className="mb-3 text-sm uppercase tracking-wide text-muted">Topic hub</p>
           <h1 className="max-w-[14ch] font-serif text-4xl font-bold leading-[0.96] md:text-5xl">
@@ -219,9 +213,6 @@ export default function TopicHub() {
             <span className="rounded-full border border-border bg-accent px-3 py-1 text-xs text-muted">
               {hubTopics.length} topic tags
             </span>
-            <span className="rounded-full border border-border bg-accent px-3 py-1 text-xs text-muted">
-              {hub.searchIntent}
-            </span>
           </div>
 
           <div className="mt-8 flex flex-wrap gap-2">
@@ -236,43 +227,16 @@ export default function TopicHub() {
             ))}
           </div>
         </div>
-
-        <aside className="rounded-3xl border border-border bg-card p-6">
-          <p className="text-xs uppercase tracking-[0.18em] text-muted">Articles</p>
-          <div className="mt-6 space-y-4">
-            {hubStories.map((story, index) => (
-              <Link
-                key={story.slug}
-                to={pagePath(story.packet.backlinkPath)}
-                className="block rounded-2xl border border-border bg-accent p-4 transition-colors hover:border-foreground"
-              >
-                <div className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-muted">
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  <span className="h-1 w-1 rounded-full bg-border" />
-                  <span>{story.kicker}</span>
-                </div>
-                <h3 className="mt-2 font-serif text-xl font-bold leading-tight">
-                  {story.headline}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{story.dek}</p>
-                <p className="mt-3 text-xs uppercase tracking-[0.18em] text-muted">
-                  Target keyword
-                </p>
-                <p className="mt-1 text-sm leading-relaxed">{story.packet.targetKeyword}</p>
-              </Link>
-            ))}
-          </div>
-        </aside>
-      </div>
+      </header>
 
       <section className="mt-12 space-y-6">
         <div className="flex items-end justify-between gap-4">
           <div>
             <p className="text-xs uppercase tracking-[0.18em] text-muted">
-              Core articles
+              Articles
             </p>
             <h2 className="mt-2 font-serif text-2xl font-bold md:text-3xl">
-              The stories in the hub
+              All stories
             </h2>
           </div>
           <Link

@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Resvg } from "@resvg/resvg-js";
-import { desks } from "../src/data/newsDesk.ts";
+import { allStoryDesks as desks } from "../src/data/newsDesk.ts";
 import { getStoryTopics, getTopicsWithCounts } from "../src/data/newsTopics.ts";
 import { getStoriesForHub, getTopicHubs } from "../src/data/topicHubs.ts";
 
@@ -9,6 +9,28 @@ const SITE_URL = (
   process.env.SITE_URL ?? process.env.VITE_SITE_URL ?? "https://yujiazhang.co.uk"
 ).replace(/\/+$/, "");
 const BASE_LASTMOD_ISO = "2026-01-01T00:00:00.000Z";
+
+// Include archived covers and feature panels; crop/query variants still count
+// as the same image. Fail before generating any files if an asset is reused.
+const imageOwners = new Map<string, string>();
+for (const desk of desks) {
+  const images = [
+    { url: desk.feature.image, owner: `${desk.id} feature` },
+    ...desk.stories.map((story) => ({
+      url: story.image,
+      owner: `${desk.id}/${story.slug}`,
+    })),
+  ];
+  for (const { url, owner } of images) {
+    const parsed = new URL(url, SITE_URL);
+    const identity = `${parsed.hostname}${parsed.pathname}`;
+    const previousOwner = imageOwners.get(identity);
+    if (previousOwner) {
+      throw new Error(`Duplicate news image: ${owner} and ${previousOwner} use ${identity}`);
+    }
+    imageOwners.set(identity, owner);
+  }
+}
 
 function absoluteUrl(path: string) {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;

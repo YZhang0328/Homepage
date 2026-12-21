@@ -4,9 +4,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Personal portfolio website for Yujia Zhang. The primary site is a Next.js + Vite app deployed at **yujiazhang.co.uk** via Netlify (source in `portfolio-next/`). A legacy Streamlit entry point (`Homepage.py`) redirects all traffic to the new site.
+Personal portfolio website for Yujia Zhang. The primary site is a React + Vite app deployed at **yujiazhang.co.uk** via GitHub Pages (source in `portfolio-next/`). Pushing to `main` triggers `.github/workflows/deploy-pages.yml`. The legacy Streamlit entry point (`Homepage.py`) and Netlify site redirect to the primary site.
 
 Yujia's background is **Energy Modelling and Quantitative Research**. All content should reflect this positioning. The target audience is professionals working in energy modelling, quant research, and adjacent fields (AI in finance, power markets, financial infrastructure).
+
+**Homepage positioning:** Open the featured power-curve case with concrete work and results: the framework Yujia developed, research through production, use in five markets and methodology responsibility across seven. Let the method, delivery and market remit establish expertise; place "Turn model outputs into trading signals" last in the case-study cards. Use concise, plain English and specific price drivers rather than abstract phrases such as "trading conditions". Show commercial value through trading signals, spread analysis and decisions alongside pricing, hedging and valuation. Transition naturally into the broader modelling guide, retain the existing diagram, and preserve technical distinctions and references. Do not add claims about rarity, authority or personal aspirations.
+
+**Modelling framework:** Follow the practical approaches in the user's stack-modelling note: merit-order sorting, explicit cost minimization (LP/MILP), strategic bidding, structural/parametric supply stacks, statistical/ML price forecasting, and observed order-book reclearing. Explain each in plain English and acknowledge that they can be combined; avoid abstract taxonomy lectures. Put cost minimization in the heading and explain its objective and constraints. Explain structural stacks as a curve linking supplied volume to price, with parameters set from engineering knowledge or fitted to data; keep author names in references rather than in the explanation. Keep order books in one card. Present hourly forward construction and asset/trading applications separately, preserve references and interpretation limits, and do not imply every method was personally implemented.
+
+**Portfolio management:** Include portfolio management and hedging as a distinct commercial application between asset valuation and trading-signal backtesting. Cover physical and financial positions, aggregate exposure, correlations, hedge choices, risk limits, rebalancing, P&L attribution and cash/collateral needs. This is professional guidance; do not infer personal trading-book ownership or a portfolio-manager title.
+
+**Current copy preferences:** Retain the introductory paragraph beginning "Building a power curve means understanding both the power system and the way electricity trades" and its four links: Supply & bidding, Clearing & prices, Forward calibration, Trading & asset value. The case-study opening states that the curves are used in live trading and asset valuation. Hide the three desk-introduction paragraphs from the News UI while retaining their metadata. Lead the events introduction with energy markets, not energy systems. The footer role line is "Commodity Market Quantitative Researcher · Industrial Mathematician · AI Agent Orchestration & Autoresearch".
+
+**Reading layout:** Topic-hub detail pages use one illustrated article list under a compact introduction; avoid repeating the same articles in an upper text-only directory or showing editorial keywords to readers. Keep the homepage modelling guide in a bounded, keyboard-accessible scrolling panel, with its category links scrolling the panel. Use "European day-ahead auctions" and the formal "Single Day-Ahead Coupling (SDAC)" in the guide. The current desktop preview scale is 175% on wide screens, with native mobile scale. French power headlines and card summaries use natural wording without a calendar year; preserve exact implementation dates and legal status in article bodies and keep existing URLs.
 
 ## Running the App
 
@@ -22,13 +32,18 @@ npm run build      # production build → dist/
 **Next.js / Vite multi-page SPA** (React + TypeScript + Tailwind CSS):
 
 - `portfolio-next/src/pages/Home.tsx` — Landing page with bio, profile, and professional summary.
+- `portfolio-next/src/data/powerMethodology.ts` — The market-modelling framework, technical descriptions, commercial applications, and primary method references displayed on Home.
 - `portfolio-next/src/pages/Research.tsx` — Academic publications and ML/energy research.
 - `portfolio-next/src/pages/News.tsx` — Four-tab market intelligence board (see below).
-- `portfolio-next/src/data/newsDesk.ts` — **All content data** for the News page: events, desk definitions, stories, and publishing packets.
+- `portfolio-next/src/data/newsDesk.ts` — News types, events, and exports for current desks and full article collections.
+- `portfolio-next/src/data/newsRefresh.ts` — Current desk definitions, original articles, and publishing packets. Refresh this file to replace the featured edition.
+- `portfolio-next/src/data/newsArchive.ts` — Previously published articles retained for archives and existing URLs.
 - `portfolio-next/src/components/` — Shared UI components (Navbar, Footer, BrandTicker).
 - `portfolio-next/src/App.tsx` — Router and layout shell.
 
-**Key pattern:** Content is data-driven. The News page reads from `newsDesk.ts`; updating that file is the only change needed to refresh all four tabs.
+**Key pattern:** Content is data-driven. The News page reads current desks through `newsDesk.ts` from `newsRefresh.ts`. Update events in `newsDesk.ts`, current news in `newsRefresh.ts`, and story tags and topic hubs when adding new slugs. Keep previously published articles available through `allStoryDesks` so existing URLs, feeds, and prerendering continue to work.
+
+**Preserve publication history:** A news refresh must retain every previously published article, its full text, publication date, slug, and URL. Before replacing a current edition, move its articles into `newsArchive.ts` without dropping earlier archive entries. Keep old articles discoverable through the complete archive and each desk's Earlier briefings section. Earlier briefings must always be displayed inline, without a collapsed disclosure or an extra click.
 
 **SEO toolchain (runs automatically inside `npm run build`):**
 - `portfolio-next/scripts/generate-seo.ts` — **prebuild.** Generates `public/sitemap.xml` (with `changefreq`/`priority`), `public/feed.xml` (RSS), `public/robots.txt`, and `public/og/{desk}/{slug}.png` OG card images.
@@ -69,8 +84,8 @@ The three news desks are:
 
 | Tab | `desk=` | Topic |
 |-----|---------|-------|
-| AI News | `ai` | LLMs, agents, evals, enterprise AI deployment |
-| Markets & Power | `markets` | Energy markets, power grids, AI electricity demand, oil/gas, macro |
+| Power & gas | `markets` | Power markets, European electricity, natural gas, LNG, storage, and supply security |
+| AI News | `ai` | AI research, agents, evals, model economics, enterprise AI deployment |
 | Financial Infrastructure | `finance` | Payments, stablecoins, fintech licensing, agentic commerce |
 
 **Story count per desk:** Maintain a core set of **5 stories** per desk by default. If the user explicitly asks for more, extend beyond 5 only with genuinely distinct, high-signal additions. In those cases, keep the first 5 as the editorial core and make sure any extra stories are recent enough and different enough in mechanism or search intent to justify the added count.
@@ -110,6 +125,7 @@ Each story includes a `packet` for potential syndication:
 **Desk composition rule:**
 - Do not place two stories with the same search intent or mechanism on the same desk.
 - If two pieces are related, separate them by editorial layer: one structural pillar, one explainer, one policy/allocation angle, one market response.
+- Prioritise material German and French electricity-rule changes alongside gas and LNG coverage. Track EEG 2027 approval, implementation and asset vintages; distinguish confirmed French OA curtailment dates from budget authorisations, constitutional review and implementing orders. Treat solar-block availability and executable liquidity separately from announcements. Use the underlying official documents for original analysis; do not cite the user's supplied briefing or its intermediary source.
 
 ---
 
@@ -139,7 +155,7 @@ To find a photo ID: search [unsplash.com](https://unsplash.com), open a photo, a
 - Do **not** use portrait-orientation photos (taller than wide) — they break the `aspect-[16/10]` card layout.
 - Prefer landscape or square photos.
 - Test the URL in a browser before adding it to confirm the photo ID is valid.
-- Do not reuse the same photo ID across two stories in the same desk.
+- Never reuse an image across different articles or feature panels, including current editions, other desks, and archived articles. Changing crop or URL parameters does not make an image unique. The SEO prebuild checks this globally and must pass before delivery.
 - During one refresh, avoid visually repetitive images across the newly added stories even if the photo IDs differ. If two candidate images communicate nearly the same scene, replace one.
 - If an arXiv, OpenReview, or official paper/slide figure is materially better than stock photography, it is allowed. When used, add a visible `imageCredit` in the story data naming the source.
 - For paper or slide figures, prefer figures that directly support the article's mechanism or benchmark discussion. Do not use a paper image just because it is available.

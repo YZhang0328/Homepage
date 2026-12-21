@@ -7,7 +7,7 @@ import { MemoryRouter } from "react-router-dom";
 
 import AppFrame from "../src/AppFrame.tsx";
 import {
-  desks,
+  allStoryDesks as desks,
   eventsSectionDescription,
   eventsSectionLabel,
   findActiveEventBySlug,
@@ -401,7 +401,7 @@ function getSeoForPath(pathname: string): SeoSpec {
   return {
     title: "Yujia Zhang | Signal Board",
     description:
-      "A live board for financial infrastructure, consequential AI, market transmission, and the energy-market events worth showing up for.",
+      "Original analysis of power and gas markets, AI, and financial infrastructure, alongside upcoming industry events.",
     canonicalPath: pathname,
     type: "website",
   };

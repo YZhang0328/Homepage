@@ -1,4 +1,4 @@
-import { desks, type NewsStory } from "./newsDesk";
+import { allStoryDesks, type NewsStory } from "./newsDesk";
 
 export interface TopicDefinition {
   slug: string;
@@ -127,9 +127,82 @@ export const topicDefinitions: Record<string, TopicDefinition> = {
     description:
       "Broader cross-asset and macroeconomic framing for energy, inflation, and portfolio construction.",
   },
+  gas: {
+    slug: "gas",
+    label: "Natural Gas",
+    description: "European gas supply, storage deliverability, seasonal hedging, and the link to power generation.",
+  },
+  lng: {
+    slug: "lng",
+    label: "LNG",
+    description: "Liquefied natural gas supply, project commissioning, shipping, destination flexibility, and delivered cargo economics.",
+  },
+  "gas-storage": {
+    slug: "gas-storage",
+    label: "Gas Storage",
+    description: "Working inventories, withdrawal capability, winter flexibility, and summer refill requirements.",
+  },
+  "nuclear-power": {
+    slug: "nuclear-power",
+    label: "Nuclear Power",
+    description: "Nuclear availability, project financing, delivery risk, and cross-border power-market effects.",
+  },
+  "renewable-support": {
+    slug: "renewable-support",
+    label: "Renewable Support",
+    description: "Renewable support reforms, contract vintages, revenue sharing, curtailment compensation and investable project cash flows.",
+  },
+  "negative-prices": {
+    slug: "negative-prices",
+    label: "Negative Power Prices",
+    description: "Auction price formation, renewable curtailment incentives, low-price tails and the value of flexible demand and storage.",
+  },
+  "power-hedging": {
+    slug: "power-hedging",
+    label: "Power Hedging",
+    description: "Hourly forward curves, solar and peak blocks, capture-price basis and the execution of electricity portfolio hedges.",
+  },
+  "ai-research": {
+    slug: "ai-research",
+    label: "AI Research",
+    description: "AI-assisted research, independent validation, and the economics of accepted scientific output.",
+  },
+  "model-economics": {
+    slug: "model-economics",
+    label: "Model Economics",
+    description: "Cost per accepted task, evaluation quality, inference demand, and frontier-model availability.",
+  },
+  "tokenised-settlement": {
+    slug: "tokenised-settlement",
+    label: "Tokenised Settlement",
+    description: "Tokenised deposits and securities, settlement finality, central bank money, and funding requirements.",
+  },
+  "digital-euro": {
+    slug: "digital-euro",
+    label: "Digital Euro",
+    description: "The digital euro's legislative process, pilot, distribution, and payment infrastructure economics.",
+  },
 };
 
 export const storyTopicSlugs: Record<string, string[]> = {
+  "germany-eeg-2027-renewable-power-cfd-grid-access": ["power-markets", "renewable-support", "negative-prices", "regulation", "electricity"],
+  "france-2027-oa-curtailment-negative-power-prices": ["power-markets", "negative-prices", "renewable-support", "regulation", "electricity"],
+  "france-2027-edf-oa-solar-forward-hedging": ["power-markets", "power-hedging", "renewable-support", "electricity"],
+  "germany-gas-storage-winter-deliverability-december-2026": ["gas", "gas-storage", "lng", "power-markets"],
+  "germany-capacity-market-firm-power-december-2026": ["power-markets", "capacity-pricing", "electricity"],
+  "france-nuclear-investment-german-power-spread-december-2026": ["power-markets", "nuclear-power", "electricity"],
+  "russian-lng-ban-europe-winter-cargo-replacement-2026": ["gas", "lng", "regulation"],
+  "lng-capacity-wave-qatar-delay-delivered-supply-2026": ["lng", "gas", "macro"],
+  "ai-millennium-problem-claims-verification-december-2026": ["ai-research", "ai-governance", "model-economics"],
+  "openai-eim1-agent-control-incident-december-2026": ["agents", "ai-governance", "enterprise-ai"],
+  "gpt-6-3-astra-cost-accepted-task-2026": ["model-economics", "software-engineering", "enterprise-ai"],
+  "gemini-free-agent-workspace-distribution-december-2026": ["agents", "enterprise-ai", "model-economics"],
+  "anthropic-frontier-training-delay-ai-supply-2026": ["ai-research", "ai-governance", "model-economics"],
+  "swift-live-tokenised-deposits-liquidity-december-2026": ["payments", "tokenised-settlement", "treasury"],
+  "uk-systemic-stablecoin-final-rules-reserve-economics-2026": ["stablecoins", "regulation", "treasury"],
+  "occ-genius-applications-stablecoin-deadline-2026": ["stablecoins", "regulation", "fintech"],
+  "digital-euro-agreement-payment-economics-december-2026": ["digital-euro", "payments", "regulation"],
+  "uk-tokenisation-roadmap-central-bank-settlement-2026": ["tokenised-settlement", "treasury", "regulation"],
   "stablecoin-stack-race-2026": ["stablecoins", "payments", "fintech", "regulation"],
   "genius-act-stablecoins-payment-infrastructure": [
     "stablecoins",
@@ -234,13 +307,13 @@ export const storyTopicSlugs: Record<string, string[]> = {
 };
 
 export function getAllStories(): Array<NewsStory & { deskId: string; deskLabel: string }> {
-  return desks.flatMap((desk) =>
+  return allStoryDesks.flatMap((desk) =>
     desk.stories.map((story) => ({
       ...story,
       deskId: desk.id,
       deskLabel: desk.label,
     }))
-  );
+  ).sort((left, right) => Date.parse(right.date) - Date.parse(left.date));
 }
 
 export type StoryIndexItem = ReturnType<typeof getAllStories>[number];
