@@ -324,7 +324,7 @@ export default function Home() {
               {
                 label: "03 / Product delivery",
                 title: "From model to live use",
-                text: "Lead algorithm design, validation and production rollout. The new curves replaced the legacy in-house curves in Germany and France and are used by traders in live workflows.",
+                text: "Lead algorithm design, validation and production rollout. The new curves replaced the legacy in-house curves in Germany, France, Spain, the Netherlands and the UK and are used by traders in live workflows.",
               },
               {
                 label: "04 / Business impact",
