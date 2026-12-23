@@ -1,11 +1,14 @@
 import { Link } from "react-router-dom";
 import { useRef } from "react";
 import { motion } from "framer-motion";
-import { ArrowDown, ArrowRight, Zap, TrendingUp } from "lucide-react";
+import { ArrowRight, Zap, TrendingUp } from "lucide-react";
 import BrandTicker from "@/components/BrandTicker";
+import CommodityQuantSections from "@/components/CommodityQuantSections";
+import GasMarketSection from "@/components/GasMarketSection";
+import ModellingGuide, { ModellingNav } from "@/components/ModellingGuide";
 import Seo from "@/components/Seo";
 import { getTopicsWithCounts } from "@/data/newsTopics";
-import { powerModellingStages, type PowerModellingStage } from "@/data/powerMethodology";
+import { powerModellingStages } from "@/data/powerMethodology";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
@@ -22,57 +25,6 @@ const stats = [
   { value: "5+", label: "Years Research" },
 ];
 
-function ModellingSection({ section }: {
-  section: PowerModellingStage;
-}) {
-  return (
-    <section id={section.id} className="scroll-mt-24">
-      <div className="border-b border-border pb-4">
-        <h3 className="text-lg font-semibold leading-snug">
-          {section.label}
-        </h3>
-        <p className="mt-3 text-sm leading-relaxed text-muted">{section.summary}</p>
-      </div>
-      <div className="mt-4 space-y-4">
-        {section.methods.map((method) => (
-          <article
-            key={method.id}
-            id={method.id}
-            className="min-w-0 scroll-mt-24 rounded-2xl border border-border bg-background p-5 md:p-6"
-          >
-            <h4 className="text-base font-semibold leading-snug">
-              {method.title}
-            </h4>
-            <p className="mt-3 text-base leading-7 text-muted">{method.construction}</p>
-            {method.equation && (
-              <p className="mt-4 break-words rounded-xl border border-border bg-card p-3 font-mono text-sm leading-relaxed">
-                {method.equation}
-              </p>
-            )}
-            <p className="mt-4 text-sm leading-relaxed">{method.tradingUse}</p>
-            <p className="mt-3 border-l-2 border-border pl-3 text-sm leading-relaxed text-muted">
-              {method.boundary}
-            </p>
-            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-border pt-3">
-              {method.references.map((reference) => (
-                <a
-                  key={reference.url}
-                  href={reference.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs leading-relaxed text-muted underline underline-offset-4 hover:text-foreground"
-                >
-                  {reference.label}
-                </a>
-              ))}
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 export default function Home() {
   const methodologyReaderRef = useRef<HTMLDivElement>(null);
   const topicsBySlug = new Map(
@@ -86,7 +38,7 @@ export default function Home() {
     <>
       <Seo
         title="Yujia Zhang | Quantitative Researcher"
-        description="Quantitative researcher and industrial mathematician building statistical and optimization models for energy markets."
+        description="Quantitative research in commodity markets, covering power and gas modelling, derivatives pricing, risk management and market microstructure."
         canonicalPath="/"
         imagePath="/images/Photo_Yujia.jpg"
         imageAlt="Yujia Zhang portrait"
@@ -106,6 +58,9 @@ export default function Home() {
               "Quantitative research",
               "Optimization",
               "Capital markets",
+              "Commodity derivatives pricing",
+              "Market risk",
+              "Market microstructure",
             ],
           },
           {
@@ -365,35 +320,33 @@ export default function Home() {
           </div>
 
           <p className="mt-6 max-w-4xl text-base leading-relaxed text-muted">
-            I developed hourly power curves now used in live trading and
+            I developed power price curves now used in live trading and
             asset valuation. My modelling background combines machine learning,
             statistics and mathematical optimisation with an understanding of
-            generation economics and market clearing. I led the work
-            from research through validation and production, and remain
-            responsible for curve methodology across seven markets.
+            generation economics and market clearing.
           </p>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             {[
               {
                 label: "Curve construction",
-                title: "Market-consistent hourly power curves",
-                text: "I develop hourly curve methodologies that reflect power-market fundamentals and remain consistent with traded market prices. The framework captures differences across delivery profiles and market conditions, providing a coherent basis for trading, hedging and asset valuation.",
+                title: "Market-consistent power curves",
+                text: "The framework connects modelled price structure with traded forward prices, reflecting differences across delivery profiles and seasons. It provides a consistent basis for trading, hedging and asset valuation.",
               },
               {
                 label: "Research to production",
                 title: "From model design to live trading",
-                text: "I led model design, testing and rollout with traders, Risk Control and Product Management. The curves replaced legacy models in Germany, France, Spain, the Netherlands and the UK, and are used by trading desks.",
+                text: "I led model design, backtesting, validation and rollout with traders, Risk Control and Product Management. The curves replaced legacy models in Germany, France, Spain, the Netherlands and the UK. I also built risk dashboards for ongoing model review and risk monitoring.",
               },
               {
                 label: "Market responsibility",
                 title: "Curve methodology across seven markets",
-                text: "I am responsible for curve methodology in Germany, France, Spain, the Netherlands, the UK, Belgium and Austria. I analyse how weather, fuel and carbon costs, and neighbouring power markets affect hourly prices and spreads.",
+                text: "I remain responsible for the hybrid curve methodology in Germany, France, Spain, the Netherlands, the UK, Belgium and Austria. The framework combines machine learning, statistical modelling and calibration to traded forward prices, with assumptions tailored to each market.",
               },
               {
                 label: "Trading applications",
                 title: "Turn model outputs into trading signals",
-                text: "Comparing modelled scenarios with market prices helps identify trading opportunities in hourly prices and spreads. I use weather and cost sensitivities to test the view behind a trade and understand what could change it. The curves also support pricing, hedging and asset valuation.",
+                text: "Comparing modelled scenarios with market prices helps identify trading opportunities in price shape and spreads. I use weather and generation-cost sensitivities to test the view behind a trade and assess how its expected margin changes.",
               },
             ].map((item) => (
               <div
@@ -416,8 +369,20 @@ export default function Home() {
       </section>
 
       {/* Modelling expertise */}
+      <nav aria-label="Commodity expertise areas" className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-6 pt-12 text-sm">
+        <span className="text-xs uppercase tracking-wide text-muted">Modelling &amp; trading</span>
+        {[
+          { id: "power-market-modelling", label: "Power markets" },
+          { id: "gas-market-modelling", label: "Gas & LNG" },
+          { id: "commodity-derivatives", label: "Derivatives, risk & market making" },
+        ].map((area) => (
+          <a key={area.id} href={`#${area.id}`} className="text-muted underline decoration-border underline-offset-4 transition-colors hover:text-foreground">
+            {area.label}
+          </a>
+        ))}
+      </nav>
       <section id="power-market-modelling" className="mx-auto max-w-6xl scroll-mt-24 px-6 pt-12 pb-12 md:pt-16 md:pb-16">
-        <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] md:gap-10 items-start">
+        <div className="power-modelling-layout grid items-stretch gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] md:gap-10">
           <div className="min-w-0">
             <p className="text-sm text-muted uppercase tracking-wide mb-3">
               Modelling Expertise
@@ -432,37 +397,16 @@ export default function Home() {
               explain how those factors shape prices, guide trading decisions
               and affect asset returns.
             </p>
-            <nav aria-label="Power modelling framework" className="mt-5 flex flex-wrap gap-2">
-              {[
+            <ModellingNav
+              label="Power modelling framework"
+              readerRef={methodologyReaderRef}
+              links={[
                 { id: "market-representation", label: "Supply & bidding" },
                 { id: "welfare-market-coupling", label: "Clearing & prices" },
                 { id: "forward-calibration", label: "Forward calibration" },
                 { id: "commercial-decisions", label: "Trading & asset value" },
-              ].map((stage) => (
-                <a
-                  key={stage.id}
-                  href={`#${stage.id}`}
-                  onClick={(event) => {
-                    const reader = methodologyReaderRef.current;
-                    const target = document.getElementById(stage.id);
-                    const firstStage = reader?.firstElementChild as HTMLElement | null;
-                    if (!reader || !target || !firstStage) return;
-
-                    event.preventDefault();
-                    reader.scrollTo({
-                      top: target.offsetTop - firstStage.offsetTop,
-                      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-                        ? "instant"
-                        : "smooth",
-                    });
-                    reader.focus({ preventScroll: true });
-                  }}
-                  className="rounded-full border border-border bg-card px-3 py-2 text-sm transition-colors hover:border-foreground"
-                >
-                  {stage.label}
-                </a>
-              ))}
-            </nav>
+              ]}
+            />
             <figure className="mt-8">
               <img
                 src="/images/Aurora_refined.gif"
@@ -477,71 +421,17 @@ export default function Home() {
             </figure>
           </div>
 
-          <div className="min-w-0 overflow-hidden rounded-3xl border border-border bg-card">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4 md:px-6">
-              <p id="modelling-guide-title" className="text-xs font-medium uppercase tracking-[0.12em] text-muted">
-                Methods &amp; applications
-              </p>
-              <span className="inline-flex items-center gap-1.5 text-xs text-muted">
-                Scroll to explore <ArrowDown size={14} aria-hidden="true" />
-              </span>
-            </div>
-            <div
-              ref={methodologyReaderRef}
-              role="region"
-              aria-labelledby="modelling-guide-title"
-              tabIndex={0}
-              className="methodology-reader relative min-w-0 space-y-8 p-5 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-foreground md:p-6"
-            >
-              {powerModellingStages.map((section) => (
-                <ModellingSection key={section.id} section={section} />
-              ))}
-            </div>
-          </div>
+          <ModellingGuide
+            id="modelling-guide"
+            stages={powerModellingStages}
+            readerRef={methodologyReaderRef}
+          />
         </div>
       </section>
 
-      {/* Founder Project */}
-      <section className="mx-auto max-w-6xl px-6 pb-16 md:pb-20">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="rounded-3xl border border-border bg-card p-7 md:p-9"
-        >
-          <p className="text-sm uppercase tracking-wide text-muted">Founder Project</p>
-          <div className="mt-3 grid gap-6 md:grid-cols-[1fr_auto] md:items-center">
-            <div>
-              <h2 className="font-serif text-3xl font-bold md:text-4xl">
-                AtlasNotes AI
-              </h2>
-              <p className="mt-4 max-w-3xl font-serif text-base leading-[1.8] text-muted md:text-lg">
-                I am the founder of AtlasNotes AI, a knowledge platform for
-                professionals who want their research and best thinking to compound.
-                It turns everyday work into an organised, reusable knowledge base,
-                helping users develop stronger insights and create original work from
-                what they already know.
-              </p>
-            </div>
-            <div className="flex flex-col items-center gap-5 md:min-w-56">
-              <img
-                src="/images/atlasnotes-logo-square.png"
-                alt="AtlasNotes AI logo"
-                className="h-[6.75rem] w-[6.75rem] rounded-2xl object-cover shadow-lg"
-              />
-              <a
-                href="https://atlasnote.app/"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex w-fit items-center gap-2 rounded-full bg-foreground px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
-              >
-                Explore AtlasNotes AI <ArrowRight size={16} />
-              </a>
-            </div>
-          </div>
-        </motion.div>
-      </section>
+      <GasMarketSection />
+
+      <CommodityQuantSections />
 
       {/* CTA */}
       <section className="mx-auto max-w-6xl px-6 pb-20">

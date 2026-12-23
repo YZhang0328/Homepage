@@ -99,7 +99,7 @@ function getSeoForPath(pathname: string): SeoSpec {
     return {
       title: "Yujia Zhang | Quantitative Researcher",
       description:
-        "Quantitative researcher and industrial mathematician building statistical and optimization models for energy markets.",
+        "Quantitative research in commodity markets, covering power and gas modelling, derivatives pricing, risk management and market microstructure.",
       canonicalPath: "/",
       imagePath: "/images/Photo_Yujia.jpg",
       imageAlt: "Yujia Zhang portrait",
@@ -118,6 +118,9 @@ function getSeoForPath(pathname: string): SeoSpec {
             "Quantitative research",
             "Optimization",
             "Capital markets",
+            "Commodity derivatives pricing",
+            "Market risk",
+            "Market microstructure",
           ],
         },
         {
@@ -132,9 +135,9 @@ function getSeoForPath(pathname: string): SeoSpec {
 
   if (pathname === "/research") {
     return {
-      title: "Research & Publications | Yujia Zhang",
+      title: "Research & Projects | Yujia Zhang",
       description:
-        "Selected publications and research notes spanning model predictive control, machine learning, and remote sensing object detection.",
+        "Research in model predictive control and machine learning, selected publications, and AtlasNotes AI: searchable knowledge graphs, editable knowledge pages and shared team learning.",
       canonicalPath: "/research",
       imagePath: "/images/background_picture.png",
       imageAlt: "Research background",

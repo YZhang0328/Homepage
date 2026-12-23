@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import FounderProject from "@/components/FounderProject";
 import Seo from "@/components/Seo";
 
 const fadeUp = {
@@ -59,8 +60,8 @@ export default function Research() {
   return (
     <div className="mx-auto max-w-6xl px-6 py-16 md:py-24">
       <Seo
-        title="Research & Publications | Yujia Zhang"
-        description="Selected publications and research notes spanning model predictive control, machine learning, and remote sensing object detection."
+        title="Research & Projects | Yujia Zhang"
+        description="Research in model predictive control and machine learning, selected publications, and AtlasNotes AI: searchable knowledge graphs, editable knowledge pages and shared team learning."
         canonicalPath="/research"
         imagePath="/images/background_picture.png"
         imageAlt="Research background"
@@ -74,11 +75,20 @@ export default function Research() {
       >
         <div>
           <p className="mb-3 text-sm uppercase tracking-wide text-muted">
-            Academic Work
+            Research &amp; Product Development
           </p>
           <h1 className="max-w-3xl font-serif text-3xl font-bold leading-tight md:text-4xl">
-            Research &amp; Publications
+            Research &amp; Projects
           </h1>
+
+          <nav aria-label="Research and project sections" className="mt-5 flex flex-wrap gap-2">
+            <a href="#research-publications" className="rounded-full border border-border bg-card px-3 py-2 text-sm transition-colors hover:border-foreground">
+              Research &amp; publications
+            </a>
+            <a href="#atlasnotes-ai" className="rounded-full border border-border bg-card px-3 py-2 text-sm transition-colors hover:border-foreground">
+              AtlasNotes AI
+            </a>
+          </nav>
 
           <div className="mt-6 space-y-6">
             <div className="space-y-4 text-sm text-muted">
@@ -130,7 +140,7 @@ export default function Research() {
       </motion.section>
 
       {/* Publications */}
-      <div className="space-y-12">
+      <section id="research-publications" className="scroll-mt-24 space-y-12">
         <h2 className="font-serif text-2xl md:text-3xl font-bold">
           Selected Publications
         </h2>
@@ -171,7 +181,7 @@ export default function Research() {
             </div>
           </motion.article>
         ))}
-      </div>
+      </section>
 
       {/* ML Research */}
       <motion.div
@@ -239,6 +249,8 @@ export default function Research() {
           </div>
         </div>
       </motion.div>
+
+      <FounderProject />
     </div>
   );
 }

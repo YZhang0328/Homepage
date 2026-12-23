@@ -1,24 +1,7 @@
-export interface MethodReference {
-  label: string;
-  url: string;
-}
+import type { ModellingStage } from "./modellingTypes";
 
-export interface PowerModellingMethod {
-  id: string;
-  title: string;
-  construction: string;
-  tradingUse: string;
-  boundary: string;
-  equation?: string;
-  references: MethodReference[];
-}
-
-export interface PowerModellingStage {
+export interface PowerModellingStage extends ModellingStage {
   category: "price-model" | "curve-construction" | "commercial-application";
-  id: string;
-  label: string;
-  summary: string;
-  methods: PowerModellingMethod[];
 }
 
 // A guide to established modelling approaches, not a list of proprietary
@@ -30,7 +13,7 @@ export const powerModellingStages: PowerModellingStage[] = [
     "id": "market-representation",
     "category": "price-model",
     "label": "Power-price modelling methods",
-    "summary": "These approaches differ in what they represent and how they calculate prices. They can be combined: for example, adjust real bids and then clear them with network constraints.",
+    "summary": "Cost-based dispatch, observed bids and statistical forecasts provide different views of price formation. Models can combine these approaches, for example by adjusting observed orders and clearing them under network constraints.",
     "methods": [
       {
         "id": "merit-order",
@@ -38,7 +21,7 @@ export const powerModellingStages: PowerModellingStage[] = [
         "construction": "Calculate the cost of producing one more MWh for each available plant, then rank generation from cheapest to most expensive. Add enough supply to meet demand. In this simple model, the last plant needed sets the price. Count renewable output once, as supply or as a deduction from demand.",
         "equation": "SRMC = fuel price / electrical efficiency + CO2 price × emissions per MWh of electricity + variable O&M",
         "tradingUse": "Identify the price-setting technology and see how changes in demand, fuel or carbon costs move the market along the stack.",
-        "boundary": "This is the simple benchmark. Start-up decisions, storage and grid congestion need additional constraints, which a full dispatch model can include.",
+        "boundary": "Unit commitment and network dispatch extend the stack to cover start-up decisions, storage and congestion.",
         "references": [
           {
             "label": "PyPSA: market dispatch and network constraints",
@@ -51,7 +34,7 @@ export const powerModellingStages: PowerModellingStage[] = [
         "title": "Cost minimization (LP/MILP)",
         "construction": "Choose which plants run and how much they produce to meet demand at the lowest total cost. Include fuel, carbon, start-up and other operating costs. Enforce supply-demand balance, output and ramp limits, minimum run times, storage energy balances, hydro limits and network capacity. LP handles continuous dispatch; MILP adds on/off decisions.",
         "tradingUse": "Test how weather, outages or grid constraints change dispatch and prices. Compare the value of flexible plants and storage under the same physical limits.",
-        "boundary": "In a convex dispatch model, the balance constraint's dual value measures the cost of one more unit of demand. With start-up decisions, prices need a separate rule; raw mixed-integer solver outputs are not settlement prices.",
+        "boundary": "Convex dispatch prices come from the balance constraints' dual values. Unit commitment requires an additional pricing rule for start-up and other non-convex costs.",
         "references": [
           {
             "label": "PyPSA: market dispatch and network constraints",
@@ -73,7 +56,7 @@ export const powerModellingStages: PowerModellingStage[] = [
         "title": "Strategic bidding and agent-based models",
         "construction": "Cournot models let firms choose output; supply-function models let them choose offer curves. Both account for rivals' responses. Agent-based models simulate participants with different bidding rules or learned strategies over repeated auctions.",
         "tradingUse": "Test how competition, withholding and rule changes affect prices and revenues.",
-        "boundary": "Results depend on what participants know and how they bid. Check simulated behaviour against market data.",
+        "boundary": "Historical bids and market outcomes help calibrate participants' information and bidding behaviour.",
         "references": [
           {
             "label": "Klemperer & Meyer: supply-function equilibria",
@@ -90,7 +73,7 @@ export const powerModellingStages: PowerModellingStage[] = [
         "title": "Structural supply-stack models",
         "construction": "Approximate the supply stack with a curve rather than modelling every unit. Demand selects a point on that curve; fuel and carbon prices move its cost levels. Fit the curve parameters to historical data, including efficiency ranges, bid levels and capacity adjustments, or set them from engineering assumptions.",
         "tradingUse": "Quickly test how demand, fuel prices or available capacity change the price. This supports price forecasts, scenario analysis and the valuation of a plant's operating flexibility.",
-        "boundary": "Fitted parameters summarise market behaviour and may differ from measured plant data. A fitted fundamental price model does not automatically match quoted forward contracts; option valuation also needs appropriate pricing assumptions.",
+        "boundary": "The fitted parameters describe aggregate bidding behaviour. Valuation uses traded forward prices and a specified model of price uncertainty.",
         "references": [
           {
             "label": "Carmona, Coulon & Schwarz: multi-fuel structural modelling",
@@ -140,19 +123,18 @@ export const powerModellingStages: PowerModellingStage[] = [
   },
   {
     "id": "forward-calibration",
-    "label": "Hourly forward curves",
-    "summary": "Combine an hourly shape model with quoted forward contracts to construct a market price reference. This is a curve-construction task, separate from forecasting future spot prices.",
+    "label": "Power curves and market calibration",
+    "summary": "Construct market-consistent price curves for trading, hedging and valuation.",
     "methods": [
       {
-        "id": "hourly-forward-construction",
-        "title": "Hourly shape and forward calibration",
-        "construction": "Estimate hourly patterns with statistical or machine-learning models, then fit them to a consistent set of liquid forward quotes. Weight hourly prices using each contract's delivery calendar, including peak definitions and daylight-saving changes. Use a quote hierarchy or weighted fit when observations conflict.",
-        "equation": "Σ(hourly price × delivery weight) = contract price; weights sum to 1",
-        "tradingUse": "Price different delivery profiles, compare calendar and hourly spreads, and measure how independent scenarios differ from the market curve.",
-        "boundary": "Forward prices and expected future spot prices can differ because of risk premia. Keep that distinction when interpreting a fitted curve.",
+        "id": "power-forward-construction",
+        "title": "Power curve construction and calibration",
+        "construction": "Develop power price curves that reflect market fundamentals and remain consistent with traded forward products. Calibration follows the relevant contract specifications and delivery conventions.",
+        "tradingUse": "Value different delivery profiles, compare calendar spreads and assess hedge exposures under alternative market scenarios.",
+        "boundary": "Risk premia can create a gap between forward prices and expected future spot prices.",
         "references": [
           {
-            "label": "Caldana, Fusai & Roncoroni: hourly forward-curve construction",
+            "label": "Caldana, Fusai & Roncoroni: forward-curve construction",
             "url": "https://www.sciencedirect.com/science/article/pii/S0377221717301224"
           },
           {
@@ -174,7 +156,7 @@ export const powerModellingStages: PowerModellingStage[] = [
         "title": "Asset revenues and NPV",
         "construction": "Optimise revenues from wholesale energy, ancillary services and balancing under shared capacity, ramp and energy limits. Add eligible capacity payments and contract settlements. Discount revenues, operating costs and investment over the asset's life to calculate net present value (NPV).",
         "tradingUse": "Decide when to run an asset, which market to use and whether the expected cash flows justify the investment.",
-        "boundary": "Keep system savings separate from owner revenue. Use a shared schedule to avoid double counting capacity, and test perfect-foresight value against decisions an operator could actually make.",
+        "boundary": "Model revenues from the owner's market access and contracts, using one schedule across services. Rolling dispatch tests how forecast errors affect the cash flows.",
         "references": [
           {
             "label": "IRENA: system value and project viability",
@@ -189,9 +171,9 @@ export const powerModellingStages: PowerModellingStage[] = [
       {
         "id": "portfolio-management-hedging",
         "title": "Portfolio management and hedging",
-        "construction": "Bring generation, customer demand, storage, PPAs and traded positions into one view, by delivery period and market. Value the portfolio on consistent forward curves and test joint weather, power, gas and carbon scenarios. Track price levels, hourly shape, uncertain volumes and regional price differences, including correlations and natural offsets.",
+        "construction": "Bring generation, customer demand, storage, PPAs and traded positions into one view, by delivery period and market. Value the portfolio on consistent forward curves and test joint weather, power, gas and carbon scenarios. Track price levels, price shape, uncertain volumes and regional price differences, including correlations and natural offsets.",
         "tradingUse": "Choose hedge volumes and delivery periods against the remaining exposure. Balance expected margin with downside cash flow and collateral needs. Use price sensitivities, Value at Risk (VaR) and stress tests to set limits, rebalance positions and explain which exposures drive P&L.",
-        "boundary": "Check cash and collateral needs separately from long-term profitability. Correlations can weaken under stress, and financial hedges can leave volume or delivery risk. Account for counterparty exposure, trading liquidity and the clearing rules before assuming positions offset.",
+        "boundary": "Stress tests cover changing correlations, residual volume and delivery exposures, counterparty risk and trading liquidity. Collateral requirements determine how much cash the portfolio needs during adverse price moves.",
         "references": [
           {
             "label": "RWE: commodity hedging, risk limits and stress testing",
@@ -210,9 +192,9 @@ export const powerModellingStages: PowerModellingStage[] = [
       {
         "id": "trading-signal-validation",
         "title": "Trading signals and backtesting",
-        "construction": "Build signals from forecast revisions, changing residual demand, fuel-switching levels and gaps between modelled and traded prices. Define the delivery period, entry and exit rules, and holding period. Test hourly, calendar, cross-border and day-ahead versus intraday spreads through rolling backtests that train on earlier data and trade later periods, using only forecasts, outages and quotes available at each decision time.",
-        "tradingUse": "Size positions for forecast uncertainty, portfolio exposure and available liquidity. Model executable bids and offers, order-book depth and partial fills; include fees, slippage, market impact and residual imbalance costs. Price indices are benchmarks, not guaranteed execution prices. Compare net P&L, drawdowns, tail losses and collateral needs with a simple trading benchmark.",
-        "boundary": "Check negative-price, low-wind and scarcity periods separately, and stress execution assumptions. Keep final test data separate from rule selection, track all strategies tried and account for selection bias. Paper trading and live monitoring help detect fill errors and model drift. Better forecasts or matching forward quotes alone do not establish a trading edge.",
+        "construction": "Build signals from forecast revisions, changing residual demand, fuel-switching levels and gaps between modelled and traded prices. Define the delivery period, entry and exit rules, and holding period. Test delivery-profile, calendar, cross-border and day-ahead versus intraday spreads through rolling backtests that train on earlier data and trade later periods, using only forecasts, outages and quotes available at each decision time.",
+        "tradingUse": "Size positions for forecast uncertainty, portfolio exposure and liquidity. Reconstruct fills from executable bids and offers, order-book depth and partial fills. Include fees, slippage, market impact and imbalance costs, then compare net P&L, drawdowns, tail losses and collateral needs with a simple trading strategy.",
+        "boundary": "Reserve an untouched final test period and record all strategies tried to assess selection bias. Review negative-price, low-wind and scarcity episodes separately. Paper trading and live monitoring reveal differences between simulated fills and actual execution, as well as model drift.",
         "references": [
           {
             "label": "Lago et al.: forecast evaluation and benchmarks",

@@ -1,17 +1,22 @@
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Menu, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const links = [
   { to: "/", label: "Home" },
-  { to: "/research/", label: "Research" },
+  { to: "/research/", label: "Research & Projects" },
   { to: "/news/", label: "Market News" },
 ];
 
 export default function Navbar() {
   const location = useLocation();
   const [open, setOpen] = useState(false);
+  const activePath = location.pathname.replace(/\/+$/, "");
+
+  useEffect(() => {
+    if (!location.hash) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [location.pathname, location.hash]);
 
   return (
     <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-border">
@@ -24,14 +29,15 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-8">
+        <nav className="hidden md:flex items-center gap-4 lg:gap-6">
           {links.map((l) => (
             <Link
               key={l.to}
               to={l.to}
+              aria-current={activePath === l.to.replace(/\/+$/, "") ? "page" : undefined}
               className={cn(
-                "nav-link text-sm transition-colors",
-                location.pathname === l.to
+                "nav-link whitespace-nowrap text-sm transition-colors",
+                activePath === l.to.replace(/\/+$/, "")
                   ? "text-foreground font-medium"
                   : "text-muted hover:text-foreground"
               )}
@@ -64,10 +70,11 @@ export default function Navbar() {
             <Link
               key={l.to}
               to={l.to}
+              aria-current={activePath === l.to.replace(/\/+$/, "") ? "page" : undefined}
               onClick={() => setOpen(false)}
               className={cn(
                 "text-sm py-2",
-                location.pathname === l.to
+                activePath === l.to.replace(/\/+$/, "")
                   ? "text-foreground font-medium"
                   : "text-muted"
               )}

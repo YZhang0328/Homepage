@@ -29,7 +29,6 @@
   }
 
   html {
-    --site-scale: 1;
     scroll-behavior: smooth;
   }
 
@@ -43,26 +42,60 @@
   }
 }
 
-/* Desktop preview size requested by the site owner; mobile keeps its native scale. */
-@media screen and (min-width: 80rem) {
+/* Match the reference desktop typography without multiplying browser zoom.
+   Mobile retains the browser's normal text size. */
+@media screen and (min-width: 64rem) {
   html {
-    --site-scale: 1.75;
-    zoom: var(--site-scale);
+    font-size: 87.5%;
   }
 }
 
 .site-frame {
-  min-height: calc(100dvh / var(--site-scale));
+  min-height: 100dvh;
 }
 
 .methodology-reader {
-  max-height: min(48rem, calc(78dvh / var(--site-scale)));
+  max-height: min(36rem, 72svh);
   overflow-y: auto;
   overscroll-behavior-y: contain;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
   scrollbar-color: #b8b8b8 #f3f3f3;
   scroll-padding-top: 1.5rem;
+}
+
+@media screen and (min-width: 48rem) {
+  .methodology-reader {
+    max-height: 44rem;
+  }
+
+  .commodity-quant-section .methodology-guide {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .commodity-quant-section .methodology-reader {
+    flex: 1 1 0;
+    height: 0;
+    min-height: 0;
+    max-height: none;
+  }
+
+  /* The left column sets the row height. The right reader fills that space
+     without letting its long content determine the grid's intrinsic height. */
+  .power-modelling-layout > .methodology-guide {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .power-modelling-layout > .methodology-guide > .methodology-reader {
+    flex: 1 1 0;
+    height: 0;
+    min-height: 0;
+    max-height: none;
+  }
 }
 
 .methodology-reader::-webkit-scrollbar {
@@ -85,7 +118,9 @@
 }
 
 @media print {
-  .methodology-reader {
+  .methodology-reader,
+  .power-modelling-layout > .methodology-guide > .methodology-reader {
+    height: auto;
     max-height: none;
     overflow: visible;
   }
